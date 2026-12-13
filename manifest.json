@@ -1,1 +1,18 @@
-{"background_color":"#0f172a","display":"standalone","icons":[{"sizes":"512x512","src":"https://cdn-icons-png.flaticon.com/512/854/854878.png","type":"image/png"}],"name":"Quintas de Otinapa","orientation":"portrait","short_name":"Otinapa GPS","start_url":"./index.html","theme_color":"#0284c7"}
+{
+  "name": "Quintas de Otinapa",
+  "short_name": "Otinapa GPS",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/854/854878.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
