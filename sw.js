@@ -1,6 +1,5 @@
-const CACHE_APP = 'otinapa-app-v1';
+const CACHE_APP = 'otinapa-app-v2';
 const CACHE_TILES = 'otinapa-esri-tiles-v1';
-
 const ARCHIVOS_BASE = [
   './',
   './index.html',
@@ -10,45 +9,29 @@ const ARCHIVOS_BASE = [
   'https://unpkg.com/@turf/turf@7.1.0/turf.min.js'
 ];
 
-// 1. Instalar y guardar en caché el código base y librerías
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_APP).then((cache) => cache.addAll(ARCHIVOS_BASE))
-  );
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_APP).then((c) => c.addAll(ARCHIVOS_BASE)));
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-// 2. Interceptar peticiones: guardar automáticamente cada tile de Esri que se vea
-self.addEventListener('fetch', (event) => {
-  const url = event.request.url;
-
-  // Si es una imagen satelital de Esri World Imagery
-  if (url.includes('arcgisonline.com/ArcGIS/rest/services/World_Imagery')) {
-    event.respondWith(
+self.addEventListener('fetch', (e) => {
+  if (e.request.url.includes('arcgisonline.com/ArcGIS/rest/services/World_Imagery')) {
+    e.respondWith(
       caches.open(CACHE_TILES).then(async (cache) => {
-        const cached = await cache.match(event.request);
-        if (cached) return cached; // Si ya está descargado, úsalo sin internet
-
+        const cached = await cache.match(e.request);
+        if (cached) return cached;
         try {
-          const networkResponse = await fetch(event.request);
-          cache.put(event.request, networkResponse.clone()); // Guárdalo para modo offline
-          return networkResponse;
-        } catch (err) {
+          const res = await fetch(e.request);
+          cache.put(e.request, res.clone());
+          return res;
+        } catch {
           return new Response('', { status: 404 });
         }
       })
     );
     return;
   }
-
-  // Para el resto de la app (HTML, JS, GeoJSON): Cache First, luego Red
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request);
-    })
-  );
+  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request)));
 });
